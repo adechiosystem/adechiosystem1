@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DZ SOFT | ديزاد سوفت - حلول برمجية عالمية</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #0a0614;
+      --bg-surface: #140b29;
+      --primary: #8b5cf6;
+      --secondary: #d946ef;
+      --text-main: #f8fafc;
+      --text-muted: #c4b5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Cairo', 'Inter', sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease;
+    }
+
+    body.lang-en {
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+
+    /* 3D Perspective Neural Network Canvas */
+    #neural-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Dynamic Mouse-Tracking Spotlight */
+    #cursor-spotlight {
+      position: fixed;
+      width: 580px;
+      height: 580px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--primary) 22%, transparent) 0%,
+        color-mix(in srgb, var(--secondary) 10%, transparent) 38%,
+        transparent 70%
+      );
+      transform: translate(-50%, -50%);
+      transition: opacity 0.3s ease;
+    }
+
+    /* Glassmorphism Surface */
+    .glass-card {
+      background: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--bg-surface) 82%, transparent),
+        color-mix(in srgb, var(--bg-dark) 88%, transparent)
+      );
+      border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 3D Tilt Card Effect */
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+      will-change: transform;
+    }
+
+    .tilt-card:hover {
+      border-color: color-mix(in srgb, var(--secondary) 68%, transparent);
+      box-shadow: 0 24px 60px color-mix(in srgb, var(--primary) 28%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .tilt-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        color-mix(in srgb, var(--secondary) 24%, transparent),
+        transparent 58%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .tilt-card:hover::before {
+      opacity: 1;
+    }
+
+    .tilt-inner {
+      transform: translateZ(22px);
+    }
+
+    /* Ambient Orbs */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(100px);
+      opacity: 0.26;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, -40px) scale(1.12); }
+    }
+
+    /* Text & Button Accents */
+    .text-gradient {
+      background: linear-gradient(135deg, #ffffff 0%, #f3e8ff 42%, var(--primary) 75%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn-primary-glow {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      box-shadow: 0 0 28px color-mix(in srgb, var(--primary) 50%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 42px color-mix(in srgb, var(--secondary) 65%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* Hero 3D Float */
+    @keyframes float3D {
+      0%, 100% { transform: translateY(0px) rotateX(4deg) rotateY(-5deg); }
+      50% { transform: translateY(-14px) rotateX(7deg) rotateY(-1deg); }
+    }
+
+    .hero-dashboard-float {
+      animation: float3D 7s ease-in-out infinite;
+      transform-style: preserve-3d;
+    }
+
+    /* 4D Scroll Reveal */
+    .reveal-4d {
+      opacity: 0;
+      transform: perspective(1000px) translateY(36px) scale(0.97);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-4d.in-view {
+      opacity: 1;
+      transform: perspective(1000px) translateY(0) scale(1);
+    }
+
+    /* Pulse Dot */
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--secondary) 75%, transparent); }
+      70% { box-shadow: 0 0 0 10px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+
+    .pulse-dot {
+      animation: pulseRing 2.2s infinite;
+    }
+
+    /* ================= VISUAL CMS EDIT MODE STYLES ================= */
+    body.edit-mode-active [data-editable="true"] {
+      outline: 1px dashed rgba(217, 70, 239, 0.35);
+      outline-offset: 4px;
+      border-radius: 6px;
+      cursor: text;
+      transition: outline-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    body.edit-mode-active [data-editable="true"]:hover,
+    body.edit-mode-active [data-editable="true"]:focus {
+      outline: 2px dashed var(--secondary);
+      background-color: rgba(139, 92, 246, 0.14);
+    }
+
+    /* Toast Notification */
+    #cms-toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 200;
+    }
+
+    #cms-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--primary) 60%, #111);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-violet-600 selection:text-white">
+
+  <!-- 3D Spatial Neural Network Canvas -->
+  <canvas id="neural-canvas"></canvas>
+
+  <!-- Mouse-Tracking Spotlight -->
+  <div id="cursor-spotlight"></div>
+
+  <!-- Ambient Depth Orbs -->
+  <div class="ambient-orb w-96 h-96 top-10 -right-24" style="background: var(--primary);"></div>
+  <div class="ambient-orb w-[34rem] h-[34rem] top-[35%] -left-32" style="background: var(--secondary); animation-delay: -5s;"></div>
+  <div class="ambient-orb w-96 h-96 bottom-20 right-1/4" style="background: var(--primary); animation-delay: -9s;"></div>
+
+  <!-- Main Content Layer -->
+  <div class="relative z-10 flex flex-col min-h-screen">
+
+    <!-- ================= NAVBAR ================= -->
+    <header class="sticky top-0 z-50 w-full px-4 sm:px-6 lg:px-8 pt-4">
+      <nav class="max-w-7xl mx-auto glass-card rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <!-- Logo -->
+        <a href="#hero" class="flex items-center gap-3 group sound-trigger">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg transition group-hover:scale-105"
+               style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7l9 5 9-5-9-5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l9 5 9-5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9 5 9-5" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span id="brand-en" class="block text-base sm:text-lg font-extrabold tracking-wide text-white" data-editable="true">DZ SOFT</span>
+            <span id="brand-ar" class="block text-[11px] font-semibold text-purple-300" data-editable="true">ديزاد سوفت</span>
+          </div>
+        </a>
+
+        <!-- Desktop Links -->
+        <div class="hidden lg:flex items-center gap-7 text-sm font-semibold text-purple-100/85">
+          <a href="#hero" class="hover:text-white transition sound-trigger" data-i18n="navHome" data-editable="true">الرئيسية</a>
+          <a href="#services" class="hover:text-white transition sound-trigger" data-i18n="navServices" data-editable="true">خدماتنا</a>
+          <a href="#portfolio" class="hover:text-white transition sound-trigger" data-i18n="navPortfolio" data-editable="true">أعمالنا</a>
+          <a href="#methodology" class="hover:text-white transition sound-trigger" data-i18n="navMethod" data-editable="true">منهجيتنا</a>
+          <a href="#trust" class="hover:text-white transition sound-trigger" data-i18n="navContact" data-editable="true">تواصل معنا</a>
+        </div>
+
+        <!-- Controls & CTA -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Web Audio API Sound Toggle -->
+          <button id="sound-toggle" type="button" title="Toggle 5D Audio FX"
+            class="px-3 py-2 rounded-xl border border-purple-500/30 bg-purple-950/50 hover:bg-purple-800/40 text-xs font-semibold text-purple-200 flex items-center gap-1.5 transition">
+            <span id="sound-icon">🔇</span>
+            <span class="hidden sm:inline" data-i18n="soundLabel">الصوت</span>
+          </button>
+
+          <!-- Language Toggle (AR / EN) -->
+          <button id="lang-toggle" type="button"
+            class="px-3 py-2 rounded-xl border border-purple-500/30 bg-purple-950/50 hover:bg-purple-800/40 text-xs font-bold text-white transition">
+            <span id="lang-label">EN</span>
+          </button>
+
+          <!-- Primary CTA -->
+          <button type="button" onclick="openConsultModal()"
+            class="hidden sm:inline-flex items-center gap-2 btn-primary-glow text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl sound-trigger">
+            <span data-i18n="navCta" data-editable="true">ابدأ مشروعك</span>
+            <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+            </svg>
+          </button>
+
+          <!-- Mobile Menu Button -->
+          <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-xl border border-purple-500/30 bg-purple-950/50 text-purple-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Mobile Dropdown -->
+      <div id="mobile-menu" class="hidden max-w-7xl mx-auto mt-2 glass-card rounded-2xl p-4 lg:hidden flex-col gap-3 text-sm font-semibold">
+        <a href="#hero" class="py-2 px-3 rounded-xl hover:bg-purple-800/30" data-i18n="navHome">الرئيسية</a>
+        <a href="#services" class="py-2 px-3 rounded-xl hover:bg-purple-800/30" data-i18n="navServices">خدماتنا</a>
+        <a href="#portfolio" class="py-2 px-3 rounded-xl hover:bg-purple-800/30" data-i18n="navPortfolio">أعمالنا</a>
+        <a href="#methodology" class="py-2 px-3 rounded-xl hover:bg-purple-800/30" data-i18n="navMethod">منهجيتنا</a>
+        <a href="#trust" class="py-2 px-3 rounded-xl hover:bg-purple-800/30" data-i18n="navContact">تواصل معنا</a>
+        <button type="button" onclick="openConsultModal()" class="mt-1 w-full btn-primary-glow text-white py-2.5 rounded-xl font-bold" data-i18n="navCta">ابدأ مشروعك</button>
+      </div>
+    </header>
+
+    <!-- ================= HERO SECTION ================= -->
+    <section id="hero" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 lg:pt-20 lg:pb-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Text Column -->
+        <div class="lg:col-span-7 space-y-6 reveal-4d">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-purple-900/45 border border-purple-500/35 text-purple-200 text-xs sm:text-sm font-semibold">
+            <span class="w-2 h-2 rounded-full pulse-dot" style="background: var(--secondary);"></span>
+            <span data-i18n="heroBadge" data-editable="true">رائد التحول الرقمي وتطوير البرمجيات في الجزائر</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.2] tracking-tight text-gradient" data-i18n="heroTitle" data-editable="true">
+            نبتكر حلولاً برمجية عالمية تبني مستقبل أعمالكم
+          </h1>
+
+          <p class="text-base sm:text-lg text-purple-100/75 leading-relaxed max-w-2xl" data-i18n="heroSub" data-editable="true">
+            من الجزائر نحو آفاق تكنولوجية جديدة: نصمم ونطور منصات سحابية، تطبيقات هواتف ذكية، وحلول ذكاء اصطناعي بمعايير هندسية عالمية وبأيدٍ وخبرات جزائرية متمكنة.
+          </p>
+
+          <!-- Buttons -->
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button type="button" onclick="openConsultModal()"
+              class="btn-primary-glow text-white font-bold px-7 py-3.5 rounded-2xl text-sm sm:text-base flex items-center gap-2 sound-trigger">
+              <span data-i18n="heroCta1" data-editable="true">احجز استشارتك المجانية</span>
+              <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+              </svg>
+            </button>
+            <a href="#portfolio"
+              class="px-7 py-3.5 rounded-2xl text-sm sm:text-base font-bold text-purple-100 bg-purple-950/60 border border-purple-500/40 hover:bg-purple-900/50 transition sound-trigger"
+              data-i18n="heroCta2" data-editable="true">
+              استكشف أعمالنا
+            </a>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-5 pt-6 max-w-xl">
+            <div class="glass-card tilt-card rounded-2xl p-4 text-center sound-trigger">
+              <div class="tilt-inner">
+                <div class="text-2xl sm:text-3xl font-black text-white" data-editable="true">+250</div>
+                <div class="text-[11px] sm:text-xs font-semibold text-purple-300 mt-1" data-i18n="stat1" data-editable="true">مشروع ناجح</div>
+              </div>
+            </div>
+            <div class="glass-card tilt-card rounded-2xl p-4 text-center sound-trigger">
+              <div class="tilt-inner">
+                <div class="text-2xl sm:text-3xl font-black text-white" data-editable="true">+80</div>
+                <div class="text-[11px] sm:text-xs font-semibold text-purple-300 mt-1" data-i18n="stat2" data-editable="true">مهندس ومطور</div>
+              </div>
+            </div>
+            <div class="glass-card tilt-card rounded-2xl p-4 text-center sound-trigger">
+              <div class="tilt-inner">
+                <div class="text-2xl sm:text-3xl font-black text-white" data-editable="true">+15</div>
+                <div class="text-[11px] sm:text-xs font-semibold text-purple-300 mt-1" data-i18n="stat3" data-editable="true">سنة خبرة</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Floating Holographic Dashboard -->
+        <div class="lg:col-span-5 relative reveal-4d" style="transition-delay: 140ms; perspective: 1200px;">
+          <div class="hero-dashboard-float glass-card rounded-3xl p-5 sm:p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+              </div>
+              <span class="text-[11px] font-mono text-purple-300 bg-purple-950/80 px-2.5 py-1 rounded-lg border border-purple-500/25">
+                dz-cloud-core.ai
+              </span>
+            </div>
+
+            <div class="bg-[#080410]/85 rounded-2xl p-4 border border-purple-500/20 mb-4">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-purple-100" data-i18n="dashTitle" data-editable="true">أداء الأنظمة السحابية</span>
+                <span class="text-xs font-mono text-emerald-400 font-bold">99.98% Uptime</span>
+              </div>
+              <div class="flex items-end gap-2 h-28">
+                <div class="flex-1 rounded-t-lg h-[38%]" style="background: color-mix(in srgb, var(--primary) 45%, transparent);"></div>
+                <div class="flex-1 rounded-t-lg h-[56%]" style="background: color-mix(in srgb, var(--primary) 65%, transparent);"></div>
+                <div class="flex-1 rounded-t-lg h-[48%]" style="background: color-mix(in srgb, var(--primary) 80%, transparent);"></div>
+                <div class="flex-1 rounded-t-lg h-[72%]" style="background: color-mix(in srgb, var(--secondary) 65%, transparent);"></div>
+                <div class="flex-1 rounded-t-lg h-[64%]" style="background: color-mix(in srgb, var(--secondary) 80%, transparent);"></div>
+                <div class="flex-1 rounded-t-lg h-[92%]" style="background: linear-gradient(to top, var(--primary), var(--secondary));"></div>
+                <div class="flex-1 rounded-t-lg h-[82%]" style="background: linear-gradient(to top, var(--primary), #e9d5ff);"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-purple-950/60 rounded-2xl p-3.5 border border-purple-500/20">
+                <div class="text-[11px] text-purple-300" data-i18n="dashApi" data-editable="true">زمن استجابة الـ API</div>
+                <div class="text-xl font-black text-white font-mono mt-0.5">18 ms</div>
+                <div class="text-[10px] text-emerald-400 font-semibold mt-1">Algiers Node</div>
+              </div>
+              <div class="bg-purple-950/60 rounded-2xl p-3.5 border border-purple-500/20">
+                <div class="text-[11px] text-purple-300" data-i18n="dashUsers" data-editable="true">مستخدم نشط اليوم</div>
+                <div class="text-xl font-black text-white font-mono mt-0.5">42.8K</div>
+                <div class="text-[10px] text-fuchsia-300 font-semibold mt-1">+24%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SERVICES SECTION ================= -->
+    <section id="services" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <div class="text-center max-w-2xl mx-auto mb-14 reveal-4d">
+        <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--secondary);" data-i18n="servicesTag" data-editable="true">ماذا نقدم</span>
+        <h2 class="text-3xl sm:text-4xl font-black text-white mt-2" data-i18n="servicesTitle" data-editable="true">خدماتنا البرمجية المتكاملة</h2>
+        <p class="text-sm sm:text-base text-purple-200/70 mt-3" data-i18n="servicesSub" data-editable="true">
+          حلول رقمية مصممة خصيصاً لتطوير وتسريع نمو مؤسستك بأحدث التقنيات العالمية.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Service 1 -->
+        <div class="glass-card tilt-card rounded-3xl p-6 reveal-4d sound-trigger">
+          <div class="tilt-inner">
+            <div class="w-14 h-14 rounded-2xl border border-purple-400/30 flex items-center justify-center mb-5"
+                 style="background: color-mix(in srgb, var(--primary) 22%, transparent);">
+              <svg class="w-7 h-7 text-fuchsia-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-white mb-2.5" data-i18n="s1Title" data-editable="true">التحول الرقمي والذكاء الاصطناعي</h3>
+            <p class="text-sm text-purple-200/75 leading-relaxed" data-i18n="s1Desc" data-editable="true">
+              أتمتة العمليات وتحليل البيانات الضخمة باستخدام نماذج الذكاء الاصطناعي لرفع كفاءة القرار.
+            </p>
+          </div>
+        </div>
+
+        <!-- Service 2 -->
+        <div class="glass-card tilt-card rounded-3xl p-6 reveal-4d sound-trigger" style="transition-delay: 80ms;">
+          <div class="tilt-inner">
+            <div class="w-14 h-14 rounded-2xl border border-purple-400/30 flex items-center justify-center mb-5"
+                 style="background: color-mix(in srgb, var(--primary) 22%, transparent);">
+              <svg class="w-7 h-7 text-violet-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-white mb-2.5" data-i18n="s2Title" data-editable="true">الأنظمة السحابية وERP</h3>
+            <p class="text-sm text-purple-200/75 leading-relaxed" data-i18n="s2Desc" data-editable="true">
+              بناء وإدارة أنظمة تخطيط موارد المؤسسات السحابية الآمنة والمتوافقة مع السوق الجزائري.
+            </p>
+          </div>
+        </div>
+
+        <!-- Service 3 -->
+        <div class="glass-card tilt-card rounded-3xl p-6 reveal-4d sound-trigger" style="transition-delay: 160ms;">
+          <div class="tilt-inner">
+            <div class="w-14 h-14 rounded-2xl border border-purple-400/30 flex items-center justify-center mb-5"
+                 style="background: color-mix(in srgb, var(--secondary) 20%, transparent);">
+              <svg class="w-7 h-7 text-purple-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-white mb-2.5" data-i18n="s3Title" data-editable="true">تطبيقات الهواتف الذكية</h3>
+            <p class="text-sm text-purple-200/75 leading-relaxed" data-i18n="s3Desc" data-editable="true">
+              تصميم وتطوير تطبيقات فائقة السرعة (iOS & Android) بتجربة مستخدم سلسة ودعم الدفع الإلكتروني.
+            </p>
+          </div>
+        </div>
+
+        <!-- Service 4 -->
+        <div class="glass-card tilt-card rounded-3xl p-6 reveal-4d sound-trigger" style="transition-delay: 240ms;">
+          <div class="tilt-inner">
+            <div class="w-14 h-14 rounded-2xl border border-purple-400/30 flex items-center justify-center mb-5"
+                 style="background: color-mix(in srgb, var(--secondary) 20%, transparent);">
+              <svg class="w-7 h-7 text-fuchsia-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-white mb-2.5" data-i18n="s4Title" data-editable="true">تطوير البرمجيات المخصصة</h3>
+            <p class="text-sm text-purple-200/75 leading-relaxed" data-i18n="s4Desc" data-editable="true">
+              هندسة منصات ويب وواجهات برمجة تطبيقات (APIs) مصممة بالكامل وفق متطلبات مشروعك.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PORTFOLIO SECTION ================= -->
+    <section id="portfolio" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <div class="text-center max-w-2xl mx-auto mb-14 reveal-4d">
+        <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--secondary);" data-i18n="portTag" data-editable="true">قصص نجاح</span>
+        <h2 class="text-3xl sm:text-4xl font-black text-white mt-2" data-i18n="portTitle" data-editable="true">أحدث أعمالنا ومشاريعنا</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+        <!-- Project 1 -->
+        <article class="glass-card tilt-card rounded-3xl overflow-hidden reveal-4d sound-trigger cursor-pointer"
+                 onclick="openProjectModal('DZ Pay Wallet', 'محفظة رقمية متكاملة تدعم البطاقة الذهبية وCIB مع تشفير بنكي فائق الأمان وتحويل فوري بين المستخدمين.', 'Fintech • iOS & Android')">
+          <div class="h-44 p-6 flex flex-col justify-between relative"
+               style="background: linear-gradient(135deg, #2e1065, #6d28d9, #a21caf);">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-white/15 text-white backdrop-blur">Fintech</span>
+              <span class="text-xs font-mono text-purple-100">iOS • Android</span>
+            </div>
+            <div class="w-full h-14 rounded-xl bg-black/30 border border-white/15 backdrop-blur flex items-center justify-between px-4">
+              <div>
+                <div class="text-[10px] text-purple-200">DZ Pay Balance</div>
+                <div class="text-base font-black text-white font-mono">145,200 DZD</div>
+              </div>
+              <span class="w-7 h-7 rounded-full bg-emerald-400/20 text-emerald-300 flex items-center justify-center font-bold text-xs">✓</span>
+            </div>
+          </div>
+          <div class="p-6 tilt-inner">
+            <h3 class="text-lg font-extrabold text-white mb-2" data-i18n="p1Title" data-editable="true">تطبيق دفع إلكتروني وحلول Fintech</h3>
+            <p class="text-sm text-purple-200/75 leading-relaxed" data-i18n="p1Desc" data-editable="true">
+              محفظة رقمية متكاملة تدعم البطاقة الذهبية وCIB مع تشفير بنكي فائق الأمان وتحويل فوري.
+            </p>
+          </div>
+        </article>
+
+        <!-- Project 2 -->
+        <article class="glass-card tilt-card rounded-3xl overflow-hidden reveal-4d sound-trigger cursor-pointer" style="transition-delay: 100ms;"
+                 onclick="openProjectModal('Logistics ERP Core', 'منصة موحدة لتتبع الشحنات عبر 58 ولاية جزائرية مع إدارة المخزون، الفوترة الآلية، وتقارير ذكية في الوقت الفعلي.', 'Enterprise ERP • Cloud')">
+          <div class="h-44 p-6 flex flex-col justify-between relative"
+               style="background: linear-gradient(135deg, #1e1b4b, #4c1d95, #7e22ce);">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-white/15 text-white backdrop-blur">ERP</span>
+              <span class="text-xs font-mono text-purple-100">Cloud • Web</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="h-12 rounded-lg bg-black/30 border border-white/10 p-2">
+                <div class="w-6 h-1.5 bg-fuchsia-400 rounded mb-1.5"></div>
+                <div class="w-full h-1.5 bg-white/25 rounded"></div>
+              </div>
+              <div class="h-12 rounded-lg bg-black/30 border border-white/10 p-2">
+                <div class="w-8 h-1.5 bg-emerald-400 rounded mb-1.5"></div>
+                <div class="w-full h-1.5 bg-white/25 rounded"></div>
+              </div>
+              <div class="h-12 rounded-lg bg-black/30 border border-white/10 p-2">
+                <div class="w-5 h-1.5 bg-violet-400 rounded mb-1.5"></div>
+                <div class="w-full h-1.5 bg-white/25 rounded"></div>
+              </div>
+            </div>
+          </div>
+          <div class="p-6 tilt-inner">
+            <h3 class="text-lg font-extrabold text-white mb-2" data-i18n="p2Title" data-editable="true">نظام إدارة مؤسسات ERP للقطاع اللوجستي</h3>
+            <p class="text-sm text-purple-200/75 leading-relaxed" data-i18n="p2Desc" data-editable="true">
+              منصة موحدة لتتبع الشحنات عبر 58 ولاية، إدارة المخزون، والفوترة الآلية في الوقت الفعلي.
+            </p>
+          </div>
+        </article>
+
+        <!-- Project 3 -->
+        <article class="glass-card tilt-card rounded-3xl overflow-hidden reveal-4d sound-trigger cursor-pointer" style="transition-delay: 200ms;"
+                 onclick="openProjectModal('National E-Commerce AI', 'سوق رقمي متعدد التجار مع توصيات ذكية بالذكاء الاصطناعي وربط مباشر مع شركات التوصيل في الجزائر.', 'E-Commerce • AI')">
+          <div class="h-44 p-6 flex flex-col justify-between relative"
+               style="background: linear-gradient(135deg, #4a044e, #6b21a8, #3b0764);">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-white/15 text-white backdrop-blur">E-Commerce</span>
+              <span class="text-xs font-mono text-purple-100">Next.js • AI</span>
+            </div>
+            <div class="h-14 rounded-xl bg-black/30 border border-white/15 p-3 flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg" style="background: linear-gradient(135deg, var(--primary), var(--secondary));"></div>
+              <div class="space-y-1.5 flex-1">
+                <div class="w-2/3 h-2 bg-white/70 rounded"></div>
+                <div class="w-1/3 h-2 bg-fuchsia-300/70 rounded"></div>
+              </div>
+            </div>
+          </div>
+          <div class="p-6 tilt-inner">
+            <h3 class="text-lg font-extrabold text-white mb-2" data-i18n="p3Title" data-editable="true">منصة تجارة إلكترونية وطنية</h3>
+            <p class="text-sm text-purple-200/75 leading-relaxed" data-i18n="p3Desc" data-editable="true">
+              سوق رقمي متعدد التجار مع توصيات ذكية بالذكاء الاصطناعي وربط مباشر مع شركات التوصيل.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= METHODOLOGY TIMELINE ================= -->
+    <section id="methodology" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <div class="glass-card rounded-[2rem] p-7 sm:p-10 lg:p-12 reveal-4d">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <h2 class="text-2xl sm:text-3xl font-black text-white" data-i18n="methodTitle" data-editable="true">كيف نعمل؟ منهجيتنا في التطوير</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="p-5 rounded-2xl bg-purple-950/50 border border-purple-500/25">
+            <span class="text-xs font-mono font-bold" style="color: var(--secondary);">01</span>
+            <h3 class="text-base font-extrabold text-white mt-1" data-i18n="m1Title" data-editable="true">الاستشارة والتحليل</h3>
+            <p class="text-xs text-purple-200/70 mt-1.5" data-i18n="m1Desc" data-editable="true">دراسة دقيقة لاحتياجات مشروعك وتحديد خارطة الطريق التقنية.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-purple-950/50 border border-purple-500/25">
+            <span class="text-xs font-mono font-bold" style="color: var(--secondary);">02</span>
+            <h3 class="text-base font-extrabold text-white mt-1" data-i18n="m2Title" data-editable="true">التصميم والهندسة</h3>
+            <p class="text-xs text-purple-200/70 mt-1.5" data-i18n="m2Desc" data-editable="true">بناء واجهات UI/UX عصرية ومعمارية قابلة للتوسع العالي.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-purple-950/50 border border-purple-500/25">
+            <span class="text-xs font-mono font-bold" style="color: var(--secondary);">03</span>
+            <h3 class="text-base font-extrabold text-white mt-1" data-i18n="m3Title" data-editable="true">التطوير والاختبار</h3>
+            <p class="text-xs text-purple-200/70 mt-1.5" data-i18n="m3Desc" data-editable="true">برمجة نظيفة وفق منهجية Agile مع اختبارات أمان وأداء شاملة.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-purple-950/50 border border-purple-500/25">
+            <span class="text-xs font-mono font-bold" style="color: var(--secondary);">04</span>
+            <h3 class="text-base font-extrabold text-white mt-1" data-i18n="m4Title" data-editable="true">الإطلاق والدعم 24/7</h3>
+            <p class="text-xs text-purple-200/70 mt-1.5" data-i18n="m4Desc" data-editable="true">نشر آمن على السحابة مع صيانة وتحديثات مستمرة.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TRUST & TESTIMONIAL ================= -->
+    <section id="trust" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal-4d">
+        <h2 class="text-3xl sm:text-4xl font-black text-white" data-i18n="trustTitle" data-editable="true">لماذا يثق بنا شركاؤنا في الجزائر؟</h2>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div class="glass-card tilt-card rounded-3xl p-6 text-center reveal-4d">
+            <div class="tilt-inner">
+              <div class="text-2xl mb-3 font-black text-fuchsia-300">01</div>
+              <h3 class="font-extrabold text-white text-sm sm:text-base" data-i18n="t1Title" data-editable="true">بيئة محلية بمعايير عالمية</h3>
+            </div>
+          </div>
+          <div class="glass-card tilt-card rounded-3xl p-6 text-center reveal-4d" style="transition-delay: 80ms;">
+            <div class="tilt-inner">
+              <div class="text-2xl mb-3 font-black text-fuchsia-300">02</div>
+              <h3 class="font-extrabold text-white text-sm sm:text-base" data-i18n="t2Title" data-editable="true">دعم فني وصيانة 24/7</h3>
+            </div>
+          </div>
+          <div class="glass-card tilt-card rounded-3xl p-6 text-center reveal-4d" style="transition-delay: 160ms;">
+            <div class="tilt-inner">
+              <div class="text-2xl mb-3 font-black text-fuchsia-300">03</div>
+              <h3 class="font-extrabold text-white text-sm sm:text-base" data-i18n="t3Title" data-editable="true">أمن وحماية فائقة للبيانات</h3>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between reveal-4d">
+          <div class="tilt-inner">
+            <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+            <p class="text-sm sm:text-base text-purple-100/90 leading-relaxed italic" data-i18n="testQuote" data-editable="true">
+              "فريق ديزاد سوفت نقل عملياتنا اللوجستية إلى مستوى عالمي. الالتزام بالمواعيد وجودة الكود كانت فوق التوقعات."
+            </p>
+            <div class="flex items-center gap-3 mt-5">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center font-black text-white"
+                   style="background: linear-gradient(135deg, var(--primary), var(--secondary));">أ</div>
+              <div>
+                <div class="text-sm font-bold text-white" data-i18n="testAuthor" data-editable="true">أمين بن علي</div>
+                <div class="text-xs text-purple-300" data-i18n="testRole" data-editable="true">مدير تقني - الجزائر</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CTA BANNER ================= -->
+    <section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="glass-card rounded-[2rem] p-8 sm:p-12 text-center relative overflow-hidden reveal-4d">
+        <div class="relative z-10 max-w-2xl mx-auto">
+          <h2 class="text-2xl sm:text-4xl font-black text-white leading-snug" data-i18n="ctaTitle" data-editable="true">
+            هل أنت جاهز لبدء رحلة التحول الرقمي؟
+          </h2>
+          <p class="text-sm sm:text-base text-purple-200/80 mt-3 mb-7" data-i18n="ctaSub" data-editable="true">
+            احجز استشارة تقنية مجانية مع مهندسينا لتحويل فكرتك إلى منتج رقمي رائد.
+          </p>
+          <button type="button" onclick="openConsultModal()"
+            class="btn-primary-glow text-white font-bold px-9 py-4 rounded-2xl text-sm sm:text-base sound-trigger"
+            data-i18n="ctaBtn" data-editable="true">
+            احجز استشارتك المجانية الآن
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="mt-auto border-t border-purple-500/20 bg-[#07040e]/90 backdrop-blur-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+          <div class="md:col-span-2">
+            <div class="text-lg font-extrabold text-white mb-2" data-editable="true">DZ SOFT | ديزاد سوفت</div>
+            <p class="text-sm text-purple-200/65 max-w-md" data-i18n="footerDesc" data-editable="true">
+              شركة جزائرية رائدة في هندسة البرمجيات، الذكاء الاصطناعي، والحلول السحابية للمؤسسات والشركات الناشئة.
+            </p>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-white mb-3" data-i18n="footerContactTitle" data-editable="true">معلومات التواصل</h4>
+            <ul class="space-y-2 text-sm text-purple-200/75" dir="ltr">
+              <li><span id="contact-phone" data-editable="true">+213 550 00 00 00</span></li>
+              <li><span id="contact-email" data-editable="true">contact@dzsoft.dz</span></li>
+              <li><span data-i18n="contactLoc" data-editable="true">Algiers, Algeria</span></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-white mb-3" data-i18n="footerLinks" data-editable="true">روابط سريعة</h4>
+            <ul class="space-y-2 text-sm text-purple-200/70">
+              <li><a href="#services" class="hover:text-white transition" data-i18n="navServices">خدماتنا</a></li>
+              <li><a href="#portfolio" class="hover:text-white transition" data-i18n="navPortfolio">أعمالنا</a></li>
+              <li><a href="#methodology" class="hover:text-white transition" data-i18n="navMethod">منهجيتنا</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="pt-6 border-t border-purple-500/15 text-center text-xs text-purple-300/60" data-i18n="copyright" data-editable="true">
+          © 2026 ديزاد سوفت - جميع الحقوق محفوظة | الجزائر العاصمة
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= CONSULTATION MODAL ================= -->
+  <div id="consult-modal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-3xl p-6 sm:p-8 relative">
+      <button type="button" onclick="closeConsultModal()" class="absolute top-4 left-4 text-purple-300 hover:text-white text-xl font-bold">✕</button>
+      <h3 class="text-xl font-black text-white mb-1" data-i18n="modalTitle">احجز استشارة تقنية</h3>
+      <p class="text-xs text-purple-200/75 mb-5" data-i18n="modalSub">أدخل بياناتك وسيتواصل معك فريقنا خلال 24 ساعة.</p>
+      <form id="consult-form" class="space-y-4">
+        <input type="text" required placeholder="الاسم الكامل / Full Name" class="w-full px-4 py-2.5 rounded-xl bg-purple-950/70 border border-purple-500/35 text-white text-sm focus:outline-none focus:border-fuchsia-400" />
+        <input type="email" required placeholder="البريد الإلكتروني / Email" class="w-full px-4 py-2.5 rounded-xl bg-purple-950/70 border border-purple-500/35 text-white text-sm focus:outline-none focus:border-fuchsia-400" />
+        <textarea rows="3" required placeholder="نبذة عن مشروعك / Project brief" class="w-full px-4 py-2.5 rounded-xl bg-purple-950/70 border border-purple-500/35 text-white text-sm focus:outline-none focus:border-fuchsia-400"></textarea>
+        <button type="submit" class="w-full btn-primary-glow text-white font-bold py-3 rounded-xl text-sm" data-i18n="fSubmit">إرسال الطلب</button>
+      </form>
+      <div id="consult-success" class="hidden text-center py-6">
+        <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center mx-auto text-2xl mb-3">✓</div>
+        <p class="text-sm font-bold text-white" data-i18n="fSuccess">تم استلام طلبك بنجاح! سنتواصل معك قريباً.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PROJECT DETAILS MODAL ================= -->
+  <div id="project-modal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-lg rounded-3xl p-6 sm:p-8 relative">
+      <button type="button" onclick="closeProjectModal()" class="absolute top-4 left-4 text-purple-300 hover:text-white text-xl font-bold">✕</button>
+      <span id="proj-modal-tag" class="inline-block text-xs font-mono px-3 py-1 rounded-full bg-purple-900/60 text-fuchsia-300 mb-3"></span>
+      <h3 id="proj-modal-title" class="text-2xl font-black text-white mb-3"></h3>
+      <p id="proj-modal-desc" class="text-sm text-purple-100/80 leading-relaxed mb-6"></p>
+      <button type="button" onclick="closeProjectModal(); openConsultModal();" class="btn-primary-glow text-white font-bold px-6 py-2.5 rounded-xl text-sm">
+        اطلب مشروعاً مشابهاً
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= BUILT-IN VISUAL CMS / EDIT MODE SYSTEM ================= -->
+  <div id="cms-ui-root" class="fixed bottom-5 right-5 z-[150] flex flex-col items-end gap-3">
+    <!-- Collapsible Editor Panel -->
+    <div id="cms-panel" class="hidden w-80 max-w-[calc(100vw-2.5rem)] glass-card rounded-3xl p-5 border-fuchsia-400/50 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-purple-500/25 pb-2.5">
+        <h3 class="text-sm font-black text-white">لوحة التعديل والتصدير (CMS)</h3>
+        <button type="button" onclick="toggleCmsPanel()" class="text-purple-300 hover:text-white text-sm font-bold">✕</button>
+      </div>
+
+      <!-- Direct Edit Mode Toggle -->
+      <div class="flex items-center justify-between bg-purple-950/60 rounded-xl p-2.5 border border-purple-500/25">
+        <span class="text-xs font-bold text-purple-100">التعديل المباشر للنصوص</span>
+        <button id="btn-toggle-edit" type="button" onclick="toggleEditMode()"
+          class="px-3 py-1 rounded-lg text-xs font-bold bg-purple-800 text-white transition">
+          إيقاف (OFF)
+        </button>
+      </div>
+
+      <!-- Brand & Contact Inputs -->
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="block text-purple-300 mb-1">اسم الشركة (إنجليزي)</label>
+          <input id="inp-brand-en" type="text" class="w-full px-3 py-1.5 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white" />
+        </div>
+        <div>
+          <label class="block text-purple-300 mb-1">اسم الشركة (عربي)</label>
+          <input id="inp-brand-ar" type="text" class="w-full px-3 py-1.5 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-purple-300 mb-1">الهاتف / واتساب</label>
+            <input id="inp-phone" type="text" dir="ltr" class="w-full px-2.5 py-1.5 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white" />
+          </div>
+          <div>
+            <label class="block text-purple-300 mb-1">البريد الإلكتروني</label>
+            <input id="inp-email" type="email" dir="ltr" class="w-full px-2.5 py-1.5 rounded-lg bg-purple-950/80 border border-purple-500/30 text-white" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Color Pickers -->
+      <div class="grid grid-cols-3 gap-2 text-xs">
+        <div>
+          <label class="block text-purple-300 mb-1">الخلفية</label>
+          <input id="inp-bg" type="color" value="#0a0614" class="w-full h-8 rounded-lg cursor-pointer bg-transparent border-0" />
+        </div>
+        <div>
+          <label class="block text-purple-300 mb-1">اللون الأساسي</label>
+          <input id="inp-primary" type="color" value="#8b5cf6" class="w-full h-8 rounded-lg cursor-pointer bg-transparent border-0" />
+        </div>
+        <div>
+          <label class="block text-purple-300 mb-1">اللون الثانوي</label>
+          <input id="inp-secondary" type="color" value="#d946ef" class="w-full h-8 rounded-lg cursor-pointer bg-transparent border-0" />
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="space-y-2 pt-2 border-t border-purple-500/25">
+        <button type="button" onclick="saveToLocalStorage()"
+          class="w-full py-2 rounded-xl text-xs font-bold bg-purple-800/80 hover:bg-purple-700 text-white border border-purple-400/30 transition">
+          💾 حفظ التعديلات في المتصفح
+        </button>
+        <button type="button" onclick="exportFinalHtml()"
+          class="w-full py-2.5 rounded-xl text-xs font-black btn-primary-glow text-white transition">
+          ⬇️ تحميل الكود النهائي (index.html)
+        </button>
+        <button type="button" onclick="resetToDefault()"
+          class="w-full py-1.5 rounded-xl text-[11px] font-semibold text-rose-300 hover:bg-rose-950/50 transition">
+          ↺ إعادة الضبط للوضع الافتراضي
+        </button>
+      </div>
+    </div>
+
+    <!-- Floating Toggle Button -->
+    <button type="button" onclick="toggleCmsPanel()"
+      class="btn-primary-glow text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2">
+      <span>⚙️</span>
+      <span>وضع التعديل (Edit Mode)</span>
+    </button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="cms-toast" class="px-5 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold shadow-xl"></div>
+
+  <script>
+    // ================= 1. 3D NEURAL NETWORK CANVAS =================
+    const canvas = document.getElementById('neural-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0, height = 0;
+    let mouse = { tx: 0, ty: 0 };
+    let scrollY = 0;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const NODE_COUNT = Math.min(80, Math.floor((window.innerWidth * window.innerHeight) / 17000));
+    const nodes = Array.from({ length: NODE_COUNT }, () => ({
+      x: (Math.random() - 0.5) * width * 1.4,
+      y: (Math.random() - 0.5) * height * 1.4,
+      z: Math.random() * 800 + 150,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      vz: (Math.random() - 0.5) * 0.25,
+    }));
+
+    function drawNeuralNetwork() {
+      ctx.clearRect(0, 0, width, height);
+      const cx = width / 2 + mouse.tx * 45;
+      const cy = height / 2 + mouse.ty * 35 - (scrollY * 0.04);
+      const fov = 520;
+
+      const projected = nodes.map(n => {
+        n.x += n.vx; n.y += n.vy; n.z += n.vz;
+        if (n.x < -width) n.x = width;
+        if (n.x > width) n.x = -width;
+        if (n.y < -height) n.y = height;
+        if (n.y > height) n.y = -height;
+        if (n.z < 120) n.z = 950;
+        if (n.z > 950) n.z = 120;
+        const scale = fov / n.z;
+        return {
+          x: cx + n.x * scale,
+          y: cy + n.y * scale,
+          r: Math.max(0.8, 2.7 * scale),
+          alpha: Math.min(0.85, (1000 - n.z) / 850),
+        };
+      });
+
+      for (let i = 0; i < projected.length; i++) {
+        for (let j = i + 1; j < projected.length; j++) {
+          const dist = Math.hypot(projected[i].x - projected[j].x, projected[i].y - projected[j].y);
+          if (dist < 145) {
+            ctx.strokeStyle = `rgba(139, 92, 246, ${(1 - dist / 145) * 0.24})`;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(projected[i].x, projected[i].y);
+            ctx.lineTo(projected[j].x, projected[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      for (const p of projected) {
+        ctx.fillStyle = `rgba(216, 180, 254, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(drawNeuralNetwork);
+    }
+
+    // ================= 2. SPOTLIGHT & 3D TILT =================
+    const spotlight = document.getElementById('cursor-spotlight');
+    window.addEventListener('mousemove', (e) => {
+      mouse.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouse.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+      spotlight.style.left = `${e.clientX}px`;
+      spotlight.style.top = `${e.clientY}px`;
+    });
+
+    window.addEventListener('scroll', () => { scrollY = window.scrollY; }, { passive: true });
+
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        if (document.body.classList.contains('edit-mode-active')) return;
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rx = ((y - rect.height / 2) / rect.height) * -10;
+        const ry = ((x - rect.width / 2) / rect.width) * 10;
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`;
+        card.style.setProperty('--mouse-x', `${(x / rect.width) * 100}%`);
+        card.style.setProperty('--mouse-y', `${(y / rect.height) * 100}%`);
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+      });
+    });
+
+    // ================= 3. SCROLL REVEAL =================
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal-4d').forEach(el => observer.observe(el));
+
+    // ================= 4. WEB AUDIO API SOUND FX =================
+    let soundEnabled = false;
+    let audioCtx = null;
+    function playTone(freq = 520, duration = 0.08, vol = 0.025) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    document.getElementById('sound-toggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playTone(640, 0.1, 0.035);
+    });
+
+    document.querySelectorAll('.sound-trigger').forEach(el => {
+      el.addEventListener('mouseenter', () => playTone(420, 0.05, 0.015));
+      el.addEventListener('click', () => playTone(680, 0.07, 0.025));
+    });
+
+    // ================= 5. LANGUAGE TOGGLE (AR/EN) =================
+    const translations = {
+      ar: {
+        navHome: 'الرئيسية', navServices: 'خدماتنا', navPortfolio: 'أعمالنا', navMethod: 'منهجيتنا', navContact: 'تواصل معنا',
+        navCta: 'ابدأ مشروعك', soundLabel: 'الصوت',
+        heroBadge: 'رائد التحول الرقمي وتطوير البرمجيات في الجزائر',
+        heroTitle: 'نبتكر حلولاً برمجية عالمية تبني مستقبل أعمالكم',
+        heroSub: 'من الجزائر نحو آفاق تكنولوجية جديدة: نصمم ونطور منصات سحابية، تطبيقات هواتف ذكية، وحلول ذكاء اصطناعي بمعايير هندسية عالمية وبأيدٍ وخبرات جزائرية متمكنة.',
+        heroCta1: 'احجز استشارتك المجانية', heroCta2: 'استكشف أعمالنا',
+        stat1: 'مشروع ناجح', stat2: 'مهندس ومطور', stat3: 'سنة خبرة',
+        servicesTitle: 'خدماتنا البرمجية المتكاملة', portTitle: 'أحدث أعمالنا ومشاريعنا',
+        methodTitle: 'كيف نعمل؟ منهجيتنا في التطوير', trustTitle: 'لماذا يثق بنا شركاؤنا في الجزائر؟'
+      },
+      en: {
+        navHome: 'Home', navServices: 'Services', navPortfolio: 'Portfolio', navMethod: 'Methodology', navContact: 'Contact',
+        navCta: 'Start Project', soundLabel: 'Audio',
+        heroBadge: 'Leading Digital Transformation & Software in Algeria',
+        heroTitle: 'We Build World-Class Software That Shapes Tomorrow',
+        heroSub: 'From Algeria to global tech horizons: we engineer cloud platforms, smart mobile apps, and AI solutions built to world-class standards.',
+        heroCta1: 'Book Free Consultation', heroCta2: 'Explore Work',
+        stat1: 'Projects Delivered', stat2: 'Engineers & Devs', stat3: 'Years Experience',
+        servicesTitle: 'Integrated Software Services', portTitle: 'Latest Work & Projects',
+        methodTitle: 'How We Work: Methodology', trustTitle: 'Why Partners Trust Us in Algeria'
+      }
+    };
+
+    let currentLang = 'ar';
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.body.classList.toggle('lang-en', currentLang === 'en');
+      document.getElementById('lang-label').textContent = currentLang === 'ar' ? 'EN' : 'AR';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[currentLang][key]) el.textContent = translations[currentLang][key];
+      });
+    });
+
+    // ================= 6. MODALS & MOBILE MENU =================
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+      menu.classList.toggle('flex');
+    });
+
+    window.openConsultModal = () => {
+      document.getElementById('consult-modal').classList.remove('hidden');
+      document.getElementById('consult-modal').classList.add('flex');
+      document.getElementById('consult-form').classList.remove('hidden');
+      document.getElementById('consult-success').classList.add('hidden');
+    };
+    window.closeConsultModal = () => {
+      document.getElementById('consult-modal').classList.add('hidden');
+      document.getElementById('consult-modal').classList.remove('flex');
+    };
+    document.getElementById('consult-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('consult-form').classList.add('hidden');
+      document.getElementById('consult-success').classList.remove('hidden');
+      e.target.reset();
+    });
+
+    window.openProjectModal = (title, desc, tag) => {
+      if (document.body.classList.contains('edit-mode-active')) return;
+      document.getElementById('proj-modal-title').textContent = title;
+      document.getElementById('proj-modal-desc').textContent = desc;
+      document.getElementById('proj-modal-tag').textContent = tag;
+      document.getElementById('project-modal').classList.remove('hidden');
+      document.getElementById('project-modal').classList.add('flex');
+    };
+    window.closeProjectModal = () => {
+      document.getElementById('project-modal').classList.add('hidden');
+      document.getElementById('project-modal').classList.remove('flex');
+    };
+
+    // ================= 7. BUILT-IN VISUAL CMS & EXPORT ENGINE =================
+    const CMS_STORAGE_KEY = 'dz_soft_5d_cms_data_v1';
+    let isEditMode = false;
+
+    function showToast(msg) {
+      const toast = document.getElementById('cms-toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    window.toggleCmsPanel = () => {
+      document.getElementById('cms-panel').classList.toggle('hidden');
+    };
+
+    window.toggleEditMode = () => {
+      isEditMode = !isEditMode;
+      document.body.classList.toggle('edit-mode-active', isEditMode);
+      const btn = document.getElementById('btn-toggle-edit');
+      btn.textContent = isEditMode ? 'مفعل (ON)' : 'إيقاف (OFF)';
+      btn.className = isEditMode
+        ? 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition'
+        : 'px-3 py-1 rounded-lg text-xs font-bold bg-purple-800 text-white transition';
+
+      document.querySelectorAll('[data-editable="true"]').forEach(el => {
+        el.setAttribute('contenteditable', isEditMode ? 'true' : 'false');
+      });
+      showToast(isEditMode ? 'تم تفعيل التعديل المباشر! انقر على أي نص لتعديله.' : 'تم إيقاف وضع التعديل.');
+    };
+
+    // Sync CMS Inputs with Live DOM
+    const rootStyle = document.documentElement.style;
+    const inpBrandEn = document.getElementById('inp-brand-en');
+    const inpBrandAr = document.getElementById('inp-brand-ar');
+    const inpPhone = document.getElementById('inp-phone');
+    const inpEmail = document.getElementById('inp-email');
+    const inpBg = document.getElementById('inp-bg');
+    const inpPrimary = document.getElementById('inp-primary');
+    const inpSecondary = document.getElementById('inp-secondary');
+
+    function initCmsInputs() {
+      inpBrandEn.value = document.getElementById('brand-en').textContent.trim();
+      inpBrandAr.value = document.getElementById('brand-ar').textContent.trim();
+      inpPhone.value = document.getElementById('contact-phone').textContent.trim();
+      inpEmail.value = document.getElementById('contact-email').textContent.trim();
+    }
+
+    inpBrandEn.addEventListener('input', e => document.getElementById('brand-en').textContent = e.target.value);
+    inpBrandAr.addEventListener('input', e => document.getElementById('brand-ar').textContent = e.target.value);
+    inpPhone.addEventListener('input', e => document.getElementById('contact-phone').textContent = e.target.value);
+    inpEmail.addEventListener('input', e => document.getElementById('contact-email').textContent = e.target.value);
+    inpBg.addEventListener('input', e => rootStyle.setProperty('--bg-dark', e.target.value));
+    inpPrimary.addEventListener('input', e => rootStyle.setProperty('--primary', e.target.value));
+    inpSecondary.addEventListener('input', e => rootStyle.setProperty('--secondary', e.target.value));
+
+    window.saveToLocalStorage = () => {
+      const editables = Array.from(document.querySelectorAll('[data-editable="true"]')).map(el => el.innerHTML);
+      const data = {
+        bg: inpBg.value,
+        primary: inpPrimary.value,
+        secondary: inpSecondary.value,
+        brandEn: inpBrandEn.value,
+        brandAr: inpBrandAr.value,
+        phone: inpPhone.value,
+        email: inpEmail.value,
+        editables,
+      };
+      try {
+        localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(data));
+        showToast('تم حفظ جميع تعديلاتك في المتصفح بنجاح!');
+      } catch (e) {
+        showToast('تعذر الحفظ في المتصفح.');
+      }
+    };
+
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(CMS_STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.bg) { inpBg.value = data.bg; rootStyle.setProperty('--bg-dark', data.bg); }
+        if (data.primary) { inpPrimary.value = data.primary; rootStyle.setProperty('--primary', data.primary); }
+        if (data.secondary) { inpSecondary.value = data.secondary; rootStyle.setProperty('--secondary', data.secondary); }
+        if (data.editables) {
+          document.querySelectorAll('[data-editable="true"]').forEach((el, idx) => {
+            if (typeof data.editables[idx] === 'string') el.innerHTML = data.editables[idx];
+          });
+        }
+      } catch (e) {}
+    }
+
+    window.resetToDefault = () => {
+      localStorage.removeItem(CMS_STORAGE_KEY);
+      location.reload();
+    };
+
+    // Clean Export to downloadable index.html
+    window.exportFinalHtml = () => {
+      // Turn off edit highlights before cloning
+      const cloneDoc = document.documentElement.cloneNode(true);
+      const cloneBody = cloneDoc.querySelector('body');
+      cloneBody.classList.remove('edit-mode-active');
+
+      cloneDoc.querySelectorAll('[contenteditable]').forEach(el => {
+        el.removeAttribute('contenteditable');
+      });
+
+      // Remove CMS UI controls from the exported production file
+      const cmsRoot = cloneDoc.querySelector('#cms-ui-root');
+      if (cmsRoot) cmsRoot.remove();
+      const cmsToast = cloneDoc.querySelector('#cms-toast');
+      if (cmsToast) cmsToast.remove();
+
+      // Bake custom CSS variables cleanly
+      cloneDoc.style.setProperty('--bg-dark', inpBg.value);
+      cloneDoc.style.setProperty('--primary', inpPrimary.value);
+      cloneDoc.style.setProperty('--secondary', inpSecondary.value);
+
+      const finalHtml = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+      const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل ملف index.html النهائي الجاهز للرفع على السيرفر!');
+    };
+
+    window.onload = function () {
+      loadFromLocalStorage();
+      initCmsInputs();
+      drawNeuralNetwork();
+    };
+  </script>
+</body>
+</html>
